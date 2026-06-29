@@ -28,6 +28,8 @@ export function SettingsPage() {
   const [radius, setRadius] = useState('');
   const [units, setUnits] = useState<'imperial' | 'metric'>('imperial');
   const [owmKey, setOwmKey] = useState('');
+  const [gatewayIp, setGatewayIp] = useState('');
+  const [gatewayPassword, setGatewayPassword] = useState('');
   const [settingsSaved, setSettingsSaved] = useState(false);
 
   const [currentPwd, setCurrentPwd] = useState('');
@@ -40,6 +42,7 @@ export function SettingsPage() {
     setRate(String(settings.electricityRatePerKwh));
     setRadius(String(settings.homeRadiusMiles));
     setUnits(settings.units);
+    if (settings.teslaGatewayIp) setGatewayIp(settings.teslaGatewayIp);
   }
 
   const handleSaveSettings = async (e: React.FormEvent) => {
@@ -49,6 +52,8 @@ export function SettingsPage() {
       homeRadiusMiles: parseFloat(radius),
       units,
       ...(owmKey ? { openWeatherMapApiKey: owmKey } : {}),
+      ...(gatewayIp ? { teslaGatewayIp: gatewayIp } : {}),
+      ...(gatewayPassword ? { teslaGatewayPassword: gatewayPassword } : {}),
     });
     setSettingsSaved(true);
     setTimeout(() => setSettingsSaved(false), 3000);
@@ -131,6 +136,24 @@ export function SettingsPage() {
                 placeholder={settings?.hasOpenWeatherMapKey ? '••••••••' : 'Enter key to enable weather enrichment'}
                 value={owmKey}
                 onChange={(e) => setOwmKey(e.target.value)}
+              />
+            </FormRow>
+
+            <FormRow label="Tesla Gateway IP">
+              <Input
+                type="text"
+                placeholder="192.168.1.xxx"
+                value={gatewayIp}
+                onChange={(e) => setGatewayIp(e.target.value)}
+              />
+            </FormRow>
+
+            <FormRow label={`Gateway password${settings?.teslaGatewayIp ? ' (set)' : ''}`}>
+              <Input
+                type="password"
+                placeholder={settings?.teslaGatewayIp ? '••••••••' : 'Customer or installer password'}
+                value={gatewayPassword}
+                onChange={(e) => setGatewayPassword(e.target.value)}
               />
             </FormRow>
           </div>

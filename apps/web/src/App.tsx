@@ -9,6 +9,7 @@ import { TripsPage } from './pages/TripsPage.js';
 import { TripDetailPage } from './pages/TripDetailPage.js';
 import { ChargingPage } from './pages/ChargingPage.js';
 import { SettingsPage } from './pages/SettingsPage.js';
+import { PowerwallPage } from './pages/PowerwallPage.js';
 import { AppShell } from './components/AppShell.js';
 import { AuthGuard } from './components/AuthGuard.js';
 
@@ -28,6 +29,7 @@ export function App() {
             <Route path="/trips/:id" element={<TripDetailPage />} />
             <Route path="/charging" element={<ChargingPage />} />
             <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/powerwall" element={<PowerwallPage />} />
           </Route>
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

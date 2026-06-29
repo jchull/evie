@@ -13,6 +13,7 @@ import { tripsRoutes } from './routes/trips/index.js';
 import { analyticsRoutes } from './routes/analytics/index.js';
 import { chargingRoutes } from './routes/charging/index.js';
 import { telemetryRoutes } from './routes/telemetry/index.js';
+import { gatewayRoutes } from './routes/gateway/index.js';
 
 export async function buildApp(): Promise<FastifyInstance> {
   const app = Fastify({
@@ -86,6 +87,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(analyticsRoutes, { prefix: '/api/v1/analytics' });
   await app.register(chargingRoutes, { prefix: '/api/v1/charging' });
   await app.register(telemetryRoutes, { prefix: '/api/v1' });
+  await app.register(gatewayRoutes, { prefix: '/api/v1/gateway' });
 
   return app;
 }

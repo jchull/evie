@@ -2,6 +2,8 @@ export type { VehicleClient, VehicleInfo, VehicleSnapshot, TokenPair } from './t
 export { TeslaVehicleClient } from './tesla.js';
 export { TeslaMockClient } from './tesla-mock.js';
 export { FordVehicleClient } from './ford.js';
+export { TeslaGatewayClient } from './tesla-gateway.js';
+export type { GatewaySnapshot, GatewayAggregates, GatewaySOE, GatewaySiteMaster } from './tesla-gateway.js';
 
 import { TeslaVehicleClient } from './tesla.js';
 import { TeslaMockClient } from './tesla-mock.js';

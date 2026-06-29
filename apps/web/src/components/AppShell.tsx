@@ -8,6 +8,7 @@ const navItems = [
   { to: '/vehicles', label: 'Vehicles', exact: false },
   { to: '/trips', label: 'Trips', exact: false },
   { to: '/charging', label: 'Charging', exact: false },
+  { to: '/powerwall', label: 'Powerwall', exact: false },
   { to: '/settings', label: 'Settings', exact: false },
 ];
 
