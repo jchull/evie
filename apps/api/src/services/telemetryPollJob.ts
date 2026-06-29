@@ -4,6 +4,7 @@ import { decrypt, ObjectId } from '@evie/db';
 import { createTeslaClient } from '@evie/vehicle-clients';
 import type { VehicleDoc } from '@evie/shared-types';
 import { detectTripsForVehicle } from './tripDetection.js';
+import { detectChargingSessionsForVehicle } from './chargingDetection.js';
 
 // Per-vehicle debounce timers for trip detection trigger
 const tripDebounceMap = new Map<string, NodeJS.Timeout>();
@@ -22,6 +23,11 @@ function scheduleTripDetection(vehicleId: string, log: FastifyBaseLogger): void 
       await detectTripsForVehicle(new ObjectId(vehicleId), log);
     } catch (err) {
       log.error({ vehicleId, err }, 'telemetry-poll: trip detection error');
+    }
+    try {
+      await detectChargingSessionsForVehicle(new ObjectId(vehicleId), log);
+    } catch (err) {
+      log.error({ vehicleId, err }, 'telemetry-poll: charging detection error');
     }
   }, 30_000);
 
