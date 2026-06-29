@@ -5,6 +5,8 @@ import { createTeslaClient } from '@evie/vehicle-clients';
 import type { VehicleDoc } from '@evie/shared-types';
 import { detectTripsForVehicle } from './tripDetection.js';
 import { detectChargingSessionsForVehicle } from './chargingDetection.js';
+import { enrichTripsWithWeather } from './weatherEnrichment.js';
+import { geocodeTrips } from './geocoding.js';
 
 // Per-vehicle debounce timers for trip detection trigger
 const tripDebounceMap = new Map<string, NodeJS.Timeout>();
@@ -28,6 +30,21 @@ function scheduleTripDetection(vehicleId: string, log: FastifyBaseLogger): void 
       await detectChargingSessionsForVehicle(new ObjectId(vehicleId), log);
     } catch (err) {
       log.error({ vehicleId, err }, 'telemetry-poll: charging detection error');
+    }
+
+    // Weather enrichment and geocoding run per-vehicle after detection
+    const veh = await vehicles().findOne({ _id: new ObjectId(vehicleId) });
+    if (veh) {
+      try {
+        await enrichTripsWithWeather(veh.userId, log);
+      } catch (err) {
+        log.warn({ vehicleId, err }, 'telemetry-poll: weather enrichment error');
+      }
+      try {
+        await geocodeTrips(log);
+      } catch (err) {
+        log.warn({ vehicleId, err }, 'telemetry-poll: geocoding error');
+      }
     }
   }, 30_000);
 
