@@ -4,6 +4,7 @@ import { vehiclesApi } from './vehiclesApi.js';
 import { tripsApi } from './tripsApi.js';
 import { analyticsApi } from './analyticsApi.js';
 import { chargingApi } from './chargingApi.js';
+import { usersApi } from './usersApi.js';
 import authReducer from './authSlice.js';
 
 export const store = configureStore({
@@ -14,6 +15,7 @@ export const store = configureStore({
     [tripsApi.reducerPath]: tripsApi.reducer,
     [analyticsApi.reducerPath]: analyticsApi.reducer,
     [chargingApi.reducerPath]: chargingApi.reducer,
+    [usersApi.reducerPath]: usersApi.reducer,
   },
   middleware: (getDefault) =>
     getDefault()
@@ -21,7 +23,8 @@ export const store = configureStore({
       .concat(vehiclesApi.middleware)
       .concat(tripsApi.middleware)
       .concat(analyticsApi.middleware)
-      .concat(chargingApi.middleware),
+      .concat(chargingApi.middleware)
+      .concat(usersApi.middleware),
 });
 
 export type RootState = ReturnType<typeof store.getState>;
