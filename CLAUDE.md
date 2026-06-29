@@ -109,8 +109,28 @@ Set `TESLA_MOCK=true` for local dev (no real Tesla API needed).
 
 `TESLA_MOCK=true` activates `TeslaMockClient` in `libs/vehicle-clients`. Returns 1 mock vehicle (Model Y 2023, VIN MOCK1234567890001). No Tesla developer account needed for development.
 
+## Implementation Status (as of 2026-06-28)
+
+| Epic | Status | Notes |
+|---|---|---|
+| 1 — Foundation | ✅ Complete | NX monorepo, shared libs, Docker, CLAUDE.md |
+| 2 — Auth | ✅ Backend complete | Routes: register, login, refresh, logout, change-password. Frontend: LoginPage, RegisterPage, AuthGuard |
+| 3 — Vehicles | ✅ Backend complete | CRUD, OAuth PKCE, token refresh cron (every 30min), disconnect on failure |
+| 4 — Telemetry Sync | ✅ Complete | Polling job (60s), sync-now endpoint, debounce → trip detection |
+| 5 — Trip Detection | ✅ Backend complete | Haversine distance, gap joining, route downsampling, idempotent upsert |
+| 6 — Trip UI + Maps | ✅ Complete | TripMap (Leaflet, speed-colored), SpeedChart, TripDetailPage |
+| 7 — Analytics | ✅ Complete | ECharts efficiency trend + temp scatter on Dashboard; all 4 API endpoints |
+| 8 — Charging | ✅ Backend complete | Session detection from telemetry; location type; cost calc. ChargingPage UI done |
+| 9 — Settings | ✅ Complete | Settings form, password change, usersApi RTK slice |
+| 10 — Tesla Gateway | ⏳ Stub | Research only; requires local Gateway access |
+
+**Remaining work:**
+- Frontend: VehiclesPage connect-Tesla flow needs OAuth redirect wiring
+- Frontend: Per-vehicle sync config edit UI
+- Backend: Weather enrichment via OpenWeatherMap (Epic 5.3) — needs API key
+- Backend: Reverse geocoding for trip start/end addresses (Nominatim)
+- Epic 10: Tesla Gateway/Powerwall (stretch, needs local hardware)
+
 ## Development Plan
 
 Full plan at `/Users/jchull/.claude/plans/initialize-a-new-project-steady-dewdrop.md`.
-Epics 1 (Foundation) and 2 (Auth API) are implemented. Frontend scaffolded.
-Next: Epic 3 (vehicle token refresh job), Epic 4 (telemetry polling), Epic 5 (trip detection).
