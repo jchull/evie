@@ -1,5 +1,7 @@
 import { connectDb, ensureIndexes, ensureTimeSeries } from '@evie/db';
 import { buildApp } from './app.js';
+import { startTokenRefreshJob } from './services/tokenRefreshJob.js';
+import { startTelemetryPollJob, stopTelemetryPollJob } from './services/telemetryPollJob.js';
 
 const PORT = parseInt(process.env['PORT'] ?? '3001', 10);
 const MONGO_URI = process.env['MONGO_URI'] ?? 'mongodb://localhost:27017/evie?replicaSet=rs0';
@@ -15,8 +17,14 @@ async function main() {
   const address = await app.listen({ port: PORT, host: '0.0.0.0' });
   app.log.info(`Evie API listening at ${address}`);
 
+  // Background jobs
+  const tokenJob = startTokenRefreshJob(app.log);
+  startTelemetryPollJob(app.log);
+
   const shutdown = async () => {
     app.log.info('Shutting down...');
+    tokenJob.stop();
+    stopTelemetryPollJob(app.log);
     await app.close();
     process.exit(0);
   };

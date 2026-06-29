@@ -1,8 +1,7 @@
 import type { FastifyPluginAsync } from 'fastify';
-import { vehicles, syncState } from '@evie/db';
-import { decrypt } from '@evie/db';
+import { vehicles, syncState, telemetry } from '@evie/db';
+import { decrypt, ObjectId } from '@evie/db';
 import { createTeslaClient } from '@evie/vehicle-clients';
-import { ObjectId } from '@evie/db';
 
 export const vehiclesRoutes: FastifyPluginAsync = async (app) => {
   app.addHook('preHandler', app.authenticate);
@@ -116,13 +115,45 @@ export const vehiclesRoutes: FastifyPluginAsync = async (app) => {
     }
   );
 
-  // POST /vehicles/:id/sync-now — manual trigger (implemented in Epic 4)
+  // POST /vehicles/:id/sync-now — immediate telemetry poll
   app.post('/:id/sync-now', async (request, reply) => {
     const { id } = request.params as { id: string };
     const userId = new ObjectId(request.user.userId);
     const v = await vehicles().findOne({ _id: new ObjectId(id) });
     if (!v || !v.userId.equals(userId)) return reply.code(404).send({ error: 'Not found' });
-    // TODO Epic 4: trigger immediate poll
-    return { queued: true };
+    if (v.disconnected) return reply.code(409).send({ error: 'Vehicle is disconnected' });
+
+    // Fire-and-forget: poll the vehicle and store snapshot
+    (async () => {
+      try {
+        const client = createTeslaClient();
+        const accessToken = decrypt(v.encryptedAccessToken);
+        const snapshot = await client.getSnapshot(accessToken, v.externalId);
+        if (!snapshot) return;
+
+        await telemetry().insertOne({
+          vehicleId: v._id,
+          userId: v.userId,
+          timestamp: snapshot.timestamp,
+          latitude: snapshot.latitude,
+          longitude: snapshot.longitude,
+          speedMph: snapshot.speedMph,
+          heading: snapshot.heading,
+          odometerMiles: snapshot.odometerMiles,
+          batteryLevelPct: snapshot.batteryLevelPct,
+          batteryRangeMiles: snapshot.batteryRangeMiles,
+          powerKw: snapshot.powerKw,
+          shiftState: snapshot.shiftState,
+          chargingState: snapshot.chargingState,
+          outsideTempCelsius: snapshot.outsideTempCelsius,
+          insideTempCelsius: snapshot.insideTempCelsius,
+          source: 'polling',
+        } as never);
+      } catch (err) {
+        app.log.warn({ vehicleId: id, err }, 'sync-now: poll error');
+      }
+    })();
+
+    return reply.code(202).send({ queued: true });
   });
 };
