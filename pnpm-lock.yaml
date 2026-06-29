@@ -109,7 +109,11 @@ importers:
         specifier: ^6.21.0
         version: 6.21.0
 
-  libs/shared-types: {}
+  libs/shared-types:
+    dependencies:
+      mongodb:
+        specifier: ^6.21.0
+        version: 6.21.0
 
   libs/vehicle-clients: {}
 

@@ -1,7 +1,7 @@
 // TODO Epic 8: Charging session detection + analytics
 import type { FastifyPluginAsync } from 'fastify';
 import { chargingSessions } from '@evie/db';
-import { ObjectId } from 'mongodb';
+import { ObjectId } from '@evie/db';
 
 export const chargingRoutes: FastifyPluginAsync = async (app) => {
   app.addHook('preHandler', app.authenticate);

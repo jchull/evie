@@ -2,11 +2,15 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "outDir": "./dist",
-    "rootDir": "./src",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "target": "ES2022",
-    "baseUrl": "."
+    "baseUrl": ".",
+    "paths": {
+      "@evie/shared-types": ["../../libs/shared-types/src/index.ts"],
+      "@evie/db": ["../../libs/db/src/index.ts"],
+      "@evie/vehicle-clients": ["../../libs/vehicle-clients/src/index.ts"]
+    }
   },
   "include": ["src/**/*.ts"],
   "exclude": ["node_modules", "dist"]

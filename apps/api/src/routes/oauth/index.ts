@@ -2,7 +2,7 @@ import type { FastifyPluginAsync } from 'fastify';
 import { vehicles } from '@evie/db';
 import { encrypt } from '@evie/db';
 import { createTeslaClient } from '@evie/vehicle-clients';
-import { ObjectId } from 'mongodb';
+import { ObjectId } from '@evie/db';
 import { randomBytes, createHash } from 'crypto';
 
 function base64url(buf: Buffer): string {

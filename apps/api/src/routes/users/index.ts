@@ -1,7 +1,7 @@
 import type { FastifyPluginAsync } from 'fastify';
 import { users, userSettings } from '@evie/db';
 import { encrypt, decrypt } from '@evie/db';
-import { ObjectId } from 'mongodb';
+import { ObjectId } from '@evie/db';
 
 export const usersRoutes: FastifyPluginAsync = async (app) => {
   // All routes require auth

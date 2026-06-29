@@ -2,7 +2,7 @@ import type { FastifyPluginAsync } from 'fastify';
 import { vehicles, syncState } from '@evie/db';
 import { decrypt } from '@evie/db';
 import { createTeslaClient } from '@evie/vehicle-clients';
-import { ObjectId } from 'mongodb';
+import { ObjectId } from '@evie/db';
 
 export const vehiclesRoutes: FastifyPluginAsync = async (app) => {
   app.addHook('preHandler', app.authenticate);

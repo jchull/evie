@@ -1,7 +1,7 @@
 import type { FastifyPluginAsync } from 'fastify';
 import { users } from '@evie/db';
-import { hashToken, generateToken, verifyToken } from '@evie/db';
-import { ObjectId } from 'mongodb';
+import { hashToken, generateToken } from '@evie/db';
+import { ObjectId } from '@evie/db';
 import bcrypt from 'bcrypt';
 
 const BCRYPT_ROUNDS = 12;
@@ -97,9 +97,10 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
       const refreshToken = generateToken();
       const tokenHash = hashToken(refreshToken);
 
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       await col.updateOne(
         { _id: user._id },
-        { $push: { refreshTokenHashes: tokenHash }, $set: { updatedAt: new Date() } }
+        { $push: { refreshTokenHashes: tokenHash }, $set: { updatedAt: new Date() } } as any
       );
 
       const accessToken = app.jwt.sign({ userId: user._id.toString(), email: user.email });
@@ -141,13 +142,14 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
       const newToken = generateToken();
       const newHash = hashToken(newToken);
 
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       await col.updateOne(
         { _id: user._id },
         {
           $pull: { refreshTokenHashes: incomingHash },
           $push: { refreshTokenHashes: newHash },
           $set: { updatedAt: new Date() },
-        }
+        } as any
       );
 
       const accessToken = app.jwt.sign({ userId: user._id.toString(), email: user.email });
@@ -169,9 +171,10 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
     const rawToken = request.cookies['refreshToken'];
     if (rawToken) {
       const hash = hashToken(rawToken);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       await users().updateOne(
         { refreshTokenHashes: hash },
-        { $pull: { refreshTokenHashes: hash }, $set: { updatedAt: new Date() } }
+        { $pull: { refreshTokenHashes: hash }, $set: { updatedAt: new Date() } } as any
       );
     }
     reply.clearCookie('refreshToken', { path: '/api/v1/auth/refresh' }).send({ ok: true });

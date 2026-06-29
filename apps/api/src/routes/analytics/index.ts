@@ -1,7 +1,7 @@
 // TODO Epic 7: Analytics aggregation endpoints
 import type { FastifyPluginAsync } from 'fastify';
 import { trips } from '@evie/db';
-import { ObjectId } from 'mongodb';
+import { ObjectId } from '@evie/db';
 
 export const analyticsRoutes: FastifyPluginAsync = async (app) => {
   app.addHook('preHandler', app.authenticate);

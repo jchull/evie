@@ -23,7 +23,7 @@ export async function buildApp(): Promise<FastifyInstance> {
 
   // ─── Security ─────────────────────────────────────────────────────────────
   await app.register(helmet, {
-    contentSecurityPolicy: false, // configured per-env if needed
+    contentSecurityPolicy: false,
   });
 
   await app.register(cors, {
@@ -31,9 +31,12 @@ export async function buildApp(): Promise<FastifyInstance> {
     credentials: true,
   });
 
-  await app.register(cookie, {
-    secret: process.env['COOKIE_SECRET'] ?? process.env['JWT_SECRET'],
-  });
+  // ─── Auth ─────────────────────────────────────────────────────────────────
+  const jwtSecret = process.env['JWT_SECRET'];
+  if (!jwtSecret) throw new Error('JWT_SECRET env var is required');
+
+  const cookieSecret = process.env['COOKIE_SECRET'] ?? jwtSecret;
+  await app.register(cookie, { secret: cookieSecret });
 
   await app.register(rateLimit, {
     global: true,
@@ -41,16 +44,11 @@ export async function buildApp(): Promise<FastifyInstance> {
     timeWindow: '1 minute',
   });
 
-  // ─── Auth ─────────────────────────────────────────────────────────────────
-  const jwtSecret = process.env['JWT_SECRET'];
-  if (!jwtSecret) throw new Error('JWT_SECRET env var is required');
-
   await app.register(jwtPlugin, {
     secret: jwtSecret,
     sign: { expiresIn: process.env['JWT_ACCESS_TTL'] ?? '900' },
   });
 
-  // Decorate request with authenticate hook
   app.decorate('authenticate', async function (request: Parameters<typeof app.authenticate>[0], reply: Parameters<typeof app.authenticate>[1]) {
     try {
       await request.jwtVerify();
