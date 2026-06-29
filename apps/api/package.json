@@ -1,0 +1,31 @@
+{
+  "name": "@evie/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "build": "tsc -p tsconfig.app.json",
+    "start": "node dist/main.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@evie/db": "workspace:*",
+    "@evie/shared-types": "workspace:*",
+    "@evie/vehicle-clients": "workspace:*",
+    "@fastify/cors": "^9.0.0",
+    "@fastify/helmet": "^11.0.0",
+    "@fastify/jwt": "^8.0.0",
+    "@fastify/cookie": "^9.0.0",
+    "@fastify/rate-limit": "^9.0.0",
+    "bcrypt": "^5.1.0",
+    "fastify": "^4.28.0",
+    "node-cron": "^3.0.0"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "^5.0.0",
+    "@types/node": "^22.0.0",
+    "@types/node-cron": "^3.0.0",
+    "tsx": "^4.0.0"
+  }
+}
