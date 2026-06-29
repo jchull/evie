@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: oklch(97% 0.02 250);
+  --color-brand-100: oklch(93% 0.05 250);
+  --color-brand-200: oklch(85% 0.09 250);
+  --color-brand-300: oklch(75% 0.13 250);
+  --color-brand-400: oklch(65% 0.17 250);
+  --color-brand-500: oklch(55% 0.2 250);
+  --color-brand-600: oklch(47% 0.19 250);
+  --color-brand-700: oklch(39% 0.16 250);
+  --color-brand-800: oklch(31% 0.12 250);
+  --color-brand-900: oklch(23% 0.08 250);
+
+  --color-ev-green: oklch(72% 0.2 145);
+  --color-ev-amber: oklch(78% 0.18 75);
+  --color-ev-red: oklch(65% 0.22 25);
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --radius-card: 0.75rem;
+}
+
+/* Leaflet map overrides */
+.leaflet-container {
+  font-family: var(--font-sans);
+}

@@ -1,0 +1,16 @@
+FROM node:22-alpine
+WORKDIR /app
+
+RUN corepack enable && corepack prepare pnpm@latest --activate
+
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml tsconfig.base.json ./
+COPY apps/web/package.json ./apps/web/
+COPY libs/shared-types/package.json ./libs/shared-types/
+
+RUN pnpm install --frozen-lockfile
+
+COPY apps/web/ ./apps/web/
+COPY libs/shared-types/ ./libs/shared-types/
+
+EXPOSE 3000
+CMD ["pnpm", "--filter", "@evie/web", "dev", "--host"]
