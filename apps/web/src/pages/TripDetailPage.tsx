@@ -1,6 +1,7 @@
-// TODO Epic 6: Full trip detail with Leaflet map + ECharts speed/power charts
 import { useParams, Link } from 'react-router-dom';
 import { useGetTripQuery } from '../store/tripsApi.js';
+import { TripMap } from '../components/TripMap.js';
+import { SpeedChart } from '../components/charts/SpeedChart.js';
 
 export function TripDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -15,7 +16,7 @@ export function TripDetailPage() {
         <Link to="/trips" className="text-sm text-brand-600 hover:underline">← Trips</Link>
       </div>
 
-      <h1 className="mb-2 text-xl font-bold text-gray-900">
+      <h1 className="mb-1 text-xl font-bold text-gray-900">
         {new Date(trip.startTime).toLocaleDateString('en-US', {
           weekday: 'long', month: 'long', day: 'numeric',
         })}
@@ -26,7 +27,7 @@ export function TripDetailPage() {
       </p>
 
       {/* Stats strip */}
-      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {[
           { label: 'Distance', value: `${trip.distanceMiles.toFixed(1)} mi` },
           { label: 'Duration', value: `${trip.durationMinutes} min` },
@@ -42,12 +43,28 @@ export function TripDetailPage() {
         ))}
       </div>
 
-      {/* Map placeholder — Epic 6 */}
-      <div className="mb-6 flex h-64 items-center justify-center rounded-xl bg-gray-100 text-sm text-gray-400">
-        Map view coming in Epic 6 (Leaflet + route points)
+      {/* Map */}
+      <div className="mb-6">
+        <TripMap routePoints={trip.routePoints} height="320px" />
       </div>
 
-      <p className="text-xs text-gray-400">
+      {/* Speed + power chart */}
+      {trip.routePoints.length > 1 && (
+        <div className="mb-4">
+          <SpeedChart routePoints={trip.routePoints} />
+        </div>
+      )}
+
+      {/* Weather */}
+      {trip.avgOutsideTempCelsius != null && (
+        <p className="text-xs text-gray-400">
+          Avg outside temp: {trip.avgOutsideTempCelsius.toFixed(1)}°C
+          {trip.weather.description && ` · ${trip.weather.description}`}
+          {trip.weather.source && ` (${trip.weather.source})`}
+        </p>
+      )}
+
+      <p className="mt-1 text-xs text-gray-400">
         {trip.segmentCount} segment{trip.segmentCount !== 1 ? 's' : ''},{' '}
         {trip.gapsFilledCount} gap{trip.gapsFilledCount !== 1 ? 's' : ''} merged ·{' '}
         {trip.routePoints.length} route points
