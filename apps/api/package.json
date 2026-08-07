@@ -5,18 +5,18 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/main.ts",
-    "build": "tsc",
-    "start": "node dist/main.js",
+    "build": "tsdown",
+    "start": "node dist/main.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@evie/db": "workspace:*",
     "@evie/shared-types": "workspace:*",
     "@evie/vehicle-clients": "workspace:*",
+    "@fastify/cookie": "^9.0.0",
     "@fastify/cors": "^9.0.0",
     "@fastify/helmet": "^11.0.0",
     "@fastify/jwt": "^8.0.0",
-    "@fastify/cookie": "^9.0.0",
     "@fastify/rate-limit": "^9.0.0",
     "bcrypt": "^5.1.0",
     "fastify": "^4.28.0",
@@ -26,6 +26,7 @@
     "@types/bcrypt": "^5.0.0",
     "@types/node": "^22.0.0",
     "@types/node-cron": "^3.0.0",
+    "tsdown": "^0.22.3",
     "tsx": "^4.0.0"
   }
 }
